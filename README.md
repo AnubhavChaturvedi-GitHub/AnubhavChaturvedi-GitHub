@@ -46,6 +46,11 @@ Same file, same speed. Only that one word is different.
 
 <p align="center"><a href="https://github.com/AnubhavChaturvedi-GitHub?tab=repositories">All repositories</a></p>
 
+## Merged into other people's projects
+
+- [OpenJarvis](https://github.com/open-jarvis/OpenJarvis/pull/291): runs its models on NVIDIA NIM, streaming included.
+- [Sketch2Motion](https://github.com/leeyeel/Sketch2Motion/pull/2): the colour mode. Before, it could only draw in black and white.
+
 <details>
 <summary><b>Make your own disc</b> (2 minutes, nothing to install)</summary>
 
