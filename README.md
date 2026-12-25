@@ -18,7 +18,7 @@
   <img alt="The same disc twice. With linear it is a blur. With steps(12) the person walks." src="assets/one-word-light.svg" width="100%">
 </picture>
 
-Same file, same speed. That is also how I like to teach: change one small thing, and let people see it.
+Same file, same speed. Only that one word is different.
 
 ## What is on the disc
 
