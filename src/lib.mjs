@@ -28,10 +28,15 @@ export const polar = (R,deg) => [R*Math.sin(rad(deg)), -R*Math.cos(rad(deg))]
 export const ring = (n,R,draw,off=0) => { let s=''; for(let i=0;i<n;i++) s+=g(`rotate(${r1((i*360/n+off)*100)/100}) translate(0 ${-R})`,draw(i,n)); return s }
 const fonts={}
 export function font(name){ if(!fonts[name]){ const b=fs.readFileSync(path.join(HERE,'fonts',name.replace('/','-')+'.ttf')); fonts[name]=opentype.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)) } return fonts[name] }
-export function text(str,x,y,size,f,fill,{anchor='start',track=0,extra=''}={}){ const F=font(f); const o={kerning:true,letterSpacing:track}; const w=F.getAdvanceWidth(str,size,o)
+// reuse(fn): every letter shape is written once and used again, for pictures with a lot of text
+let REG=null
+export function reuse(fn){ REG=new Map(); try{ return fn() } finally { REG=null } }
+const shapes=()=>REG&&REG.size?'<defs>'+[...REG.values()].map(v=>`<path id="${v[0]}" d="${v[1]}"/>`).join('')+'</defs>':''
+export function text(str,x,y,size,f,fill,{anchor='start',track=0,extra=''}={}){ const F=font(f);
+  if(REG&&!extra){ const w=F.getAdvanceWidth(str,size,{kerning:true,letterSpacing:track}); const X=anchor==='middle'?x-w/2:anchor==='end'?x-w:x; let o=''; F.forEachGlyph(str,X,y,size,{kerning:true,letterSpacing:track},(gl,gx,gy)=>{ if(!gl.path.commands.length) return; const k=f+size+'|'+gl.index; if(!REG.has(k)) REG.set(k,['t'+REG.size.toString(36),gl.getPath(0,0,size).toPathData(1)]); o+=`<use href="#${REG.get(k)[0]}" x="${r1(gx)}" y="${r1(gy)}"/>` }); return `<g fill="${fill}">${o}</g>` } const o={kerning:true,letterSpacing:track}; const w=F.getAdvanceWidth(str,size,o)
   const x0=anchor==='middle'?x-w/2:anchor==='end'?x-w:x; const d=F.getPath(str,x0,y,size,o).toPathData(1); return Object.assign(`<path d="${d}" fill="${fill}"${extra?' '+extra:''}/>`.toString(),{}) }
 export const textW=(str,size,f,track=0)=>font(f).getAdvanceWidth(str,size,{kerning:true,letterSpacing:track})
-export function svg(w,h,body,{title='',desc='',css='',vb}={}){ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb||`0 0 ${w} ${h}`}" width="${w}" height="${h}" role="img" aria-label="${title.replace(/"/g,'&quot;')}"><title>${title}</title>${desc?`<desc>${desc}</desc>`:''}${css?`<style>${css}</style>`:''}${body}</svg>` }
+export function svg(w,h,body,{title='',desc='',css='',vb}={}){ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb||`0 0 ${w} ${h}`}" width="${w}" height="${h}" role="img" aria-label="${title.replace(/"/g,'&quot;')}"><title>${title}</title>${desc?`<desc>${desc}</desc>`:''}${css?`<style>${css}</style>`:''}${shapes()}${body}</svg>` }
 // The one trick: a disc with N drawings turns in N steps. Still, spins up, locks into steps, comes to rest.
 export function turnCSS({cls='d',steps=12,fps=12,alive=14,rest=1.6,up=1.5,down=1.4,delay=0}={}){
   const rev=steps/fps, k=Math.max(1,Math.round(alive/rev)), T=rest+up+k*rev+down; const p=s=>r1(s/T*1000)/10+'%'
