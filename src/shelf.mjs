@@ -9,5 +9,5 @@ export const SHELF=[
  ['telegram-mcp','Telegram MCP','your Telegram for an AI, a gate before every change'],
  ['holo-clone','Holo','a hologram drawn on a flat canvas'],
  ['google-photos-downloader','Photos Downloader','a list of links becomes a folder of photos'],
- ['Iron-Man-Robot-Hand','Robot Arm','an arm on wheels, live in the browser'],
+ ['Iron-Man-Robot-Hand','Robot Arm','five sliders move an arm in the browser'],
 ]

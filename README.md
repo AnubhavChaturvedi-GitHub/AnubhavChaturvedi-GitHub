@@ -41,7 +41,7 @@ Same file, same speed. Only that one word is different.
 <a href="https://github.com/AnubhavChaturvedi-GitHub/telegram-mcp"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/shelf/telegram-mcp-dark.svg"><img alt="Telegram MCP: your Telegram for an AI, a gate before every change" src="assets/shelf/telegram-mcp-light.svg" width="165"></picture></a>
 <a href="https://github.com/AnubhavChaturvedi-GitHub/holo-clone"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/shelf/holo-clone-dark.svg"><img alt="Holo: a hologram drawn on a flat canvas" src="assets/shelf/holo-clone-light.svg" width="165"></picture></a>
 <a href="https://github.com/AnubhavChaturvedi-GitHub/google-photos-downloader"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/shelf/google-photos-downloader-dark.svg"><img alt="Photos Downloader: a list of links becomes a folder of photos" src="assets/shelf/google-photos-downloader-light.svg" width="165"></picture></a>
-<a href="https://github.com/AnubhavChaturvedi-GitHub/Iron-Man-Robot-Hand"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/shelf/Iron-Man-Robot-Hand-dark.svg"><img alt="Robot Arm: an arm on wheels, live in the browser" src="assets/shelf/Iron-Man-Robot-Hand-light.svg" width="165"></picture></a>
+<a href="https://github.com/AnubhavChaturvedi-GitHub/Iron-Man-Robot-Hand"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/shelf/Iron-Man-Robot-Hand-dark.svg"><img alt="Robot Arm: five sliders move an arm in the browser" src="assets/shelf/Iron-Man-Robot-Hand-light.svg" width="165"></picture></a>
 </p>
 
 <p align="center"><a href="https://github.com/AnubhavChaturvedi-GitHub?tab=repositories">All repositories</a></p>
