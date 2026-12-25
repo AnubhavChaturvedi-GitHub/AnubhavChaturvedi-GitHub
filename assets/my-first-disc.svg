@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-110 -110 220 220" width="220">
+  <style>
+    .disc { animation: turn 1s steps(12) infinite }
+    @keyframes turn { to { transform: rotate(360deg) } }
+  </style>
+  <g class="disc" fill="#16110D">
+    <circle r="108" fill="#FFB700"/>
+    <circle r="36" fill="#E3197A"/>
+    <circle cy="-46" r="9" transform="rotate(0)"/>
+    <circle cy="-58" r="9" transform="rotate(-30)"/>
+    <circle cy="-68" r="9" transform="rotate(-60)"/>
+    <circle cy="-76" r="9" transform="rotate(-90)"/>
+    <circle cy="-82" r="9" transform="rotate(-120)"/>
+    <circle cy="-85" r="9" transform="rotate(-150)"/>
+    <circle cy="-86" r="9" transform="rotate(-180)"/>
+    <circle cy="-85" r="9" transform="rotate(-210)"/>
+    <circle cy="-82" r="9" transform="rotate(-240)"/>
+    <circle cy="-76" r="9" transform="rotate(-270)"/>
+    <circle cy="-68" r="9" transform="rotate(-300)"/>
+    <circle cy="-58" r="9" transform="rotate(-330)"/>
+  </g>
+</svg>

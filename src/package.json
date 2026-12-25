@@ -1,0 +1,1 @@
+{"name":"flip-discs","private":true,"type":"module","scripts":{"build":"node build-profile.mjs && node build-shelf.mjs"},"dependencies":{"opentype.js":"^2.0.2"}}

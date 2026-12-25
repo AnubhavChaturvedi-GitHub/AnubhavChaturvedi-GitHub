@@ -1,0 +1,107 @@
+// One disc per project. Every drawing is a function of t (0..1): what the project does, once around.
+import fs from 'node:fs'; import * as L from './lib.mjs'; import { ellipse } from './disc.mjs'
+const {P,TAU,g,el,line,circ,rrect,ring,polar,smooth,poly,limb,seg,lerp,clamp,pt,r1,text}=L
+const VO=JSON.parse(fs.readFileSync(new URL('./voice16.json',import.meta.url))).v
+const sm=t=>t*t*(3-2*t), S=(t,a,b)=>sm(seg(t,a,b)), mod=(a,b)=>((a%b)+b)%b, D=Math.PI/180
+const rnd=(i,s=1)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x)}
+const band=(a,b,f)=>`<path fill-rule="evenodd" d="${ellipse(0,0,b,b)}${ellipse(0,0,a,a)}" fill="${f}"/>`
+const poly2=(ps)=>'M'+ps.map(pt).join('L')
+const wave=(R,f,n=360)=>smooth(Array.from({length:n},(_,k)=>{const a=k*360/n;return polar(R+f(a),a)}),true)
+export const R=300
+const plate=(bg,edge,N,slit)=>circ(0,0,R,bg)+circ(0,0,R-3,'none',`stroke="${edge}" stroke-width="6"`)+ring(N,R-6,()=>rrect(-3,0,6,12,3,slit||edge))
+const inplace=(N,R0,draw)=>ring(N,R0,(i)=>draw(mod(-i/N,1),i))
+// 'on the move' : n drawings, N steps -> they travel around the disc
+const travel=(n,N,R0,draw,m=1)=>ring(n,R0,(i)=>draw(mod(-i*m/n,1),i))
+const hub=(a,b)=>circ(0,0,15,a,`stroke="${b}" stroke-width="4"`)+circ(0,0,4.5,b)
+const D_={}
+
+// J.A.R.V.I.S: a sentence is spoken, the core answers
+D_['jarvis-ai-assistant']={N:16,fps:10,hub:[P.paper,P.ink],draw(){ const N=16; let s=plate(P.ink,P.sky,N)
+  s+=ring(N,216,(i)=>{const v=VO[mod(-i,N)];let o='';for(let b=0;b<3;b++){const a=(b-1)*7.5,h=10+v*104*(b===1?1:.72);const x=Math.sin(a*D)*216,y=216-Math.cos(a*D)*216;o+=`<rect x="-8" y="${r1(-h/2)}" width="16" height="${r1(h)}" rx="8" fill="${b===1?P.paper:P.sky}" transform="translate(${r1(x)} ${r1(y)}) rotate(${a})"/>`}return o})
+  s+=band(118,136,P.haldi)
+  s+=inplace(N,104,(t,i)=>{const v=VO[mod(-i,N)];return el(poly([[-13,12],[13,12],[7,-6-v*6],[-7,-6-v*6]]),P.sindoor)})
+  s+=circ(0,0,74,P.sky); s+=ring(N,46,(i)=>circ(0,0,3+VO[mod(-i,N)]*7,P.ink)); return s }}
+
+// PC-Automation: a hand presses a key, the lamp goes on
+const keyHand=t=>{ const d=t<.3?sm(t/.3):t<.55?1:1-sm(seg(t,.55,.9)); const on=d>.95||(t>.3&&t<.78); const y=-64+d*24, k=Math.max(0,d-.62)/.38*13
+  let o=rrect(-40,-16,80,20,7,P.ink)+rrect(-33,-34+k,66,24,8,'#CBBE9F')+rrect(-33,-39+k,66,23,8,P.paper)
+  if(on) for(const a of [-62,-38,38,62]) o+=line(`M${pt([Math.sin(a*D)*44,-30-Math.cos(a*D)*20])}L${pt([Math.sin(a*D)*62,-30-Math.cos(a*D)*38])}`,P.haldi,6)
+  o+=g(`translate(0 ${r1(y)})`, rrect(-22,-88,44,22,7,P.ink)+rrect(-26,-70,52,38,15,P.paper)+el(limb([-13,-42],10.5,[-13,18],9),P.paper)+el(limb([4,-40],9.5,[5,-24],9),P.paper)+el(limb([19,-42],9,[19,-28],8.5),P.paper)+el(limb([-24,-52],9.5,[-36,-34],8.5),P.paper)+line('M-4.5 -38v10M12 -38v8',P.sindoor,3)); return o }
+D_['PC-Automation']={N:12,fps:9,hub:[P.paper,P.ink],draw(){let s=plate(P.sindoor,P.ink,12);s+=circ(0,0,158,'#A81E10');s+=inplace(12,146,keyHand);s+=circ(0,0,122,P.ink);s+=ring(12,80,(i)=>{const t=mod(-i/12,1);const on=t>.3&&t<.78;return circ(0,0,on?17:9,on?P.haldi:'#5A4A3C')});return s}}
+
+// MacBook: the lid opens and closes while the machine turns
+const mac=t=>{ const o=.5-.5*Math.cos(t*TAU), lid=(4+o*104)*D, yaw=(-26+Math.sin(t*TAU)*10)*D, el_=.42; const W=50,H=68; const P3=([x,y,z])=>{const X=x*Math.cos(yaw)-z*Math.sin(yaw),Z=x*Math.sin(yaw)+z*Math.cos(yaw);const k=1/(1-Z*.0016);return[X*k,(-y*Math.cos(el_)+Z*Math.sin(el_))*k-20]}
+  const b=[[-W,0,-H/2],[W,0,-H/2],[W,0,H/2],[-W,0,H/2]], L3=(u,v,d=0)=>[u,Math.sin(lid)*v+d*Math.cos(lid),-H/2+Math.cos(lid)*v-d*Math.sin(lid)]
+  let s=el(ellipse(0,-6,58,12),'#5B0A34','opacity=".55"'); s+=el(poly(b.map(p=>P3([p[0],-4,p[2]]))),'#8F8778')+el(poly(b.map(P3)),'#E9E1D0')+el(poly([[-W+7,0,-H/2+9],[W-7,0,-H/2+9],[W-7,0,3],[-W+7,0,3]].map(P3)),P.ink)+el(poly([[-15,0,9],[15,0,9],[15,0,H/2-5],[-15,0,H/2-5]].map(P3)),'#CFC5B0')
+  const q=[[-W,0],[W,0],[W,H],[-W,H]].map(p=>P3(L3(...p))); const front=(q[1][0]-q[0][0])*(q[2][1]-q[1][1])-(q[1][1]-q[0][1])*(q[2][0]-q[1][0])<0
+  s+=el(poly(q),front?P.ink:'#D8CFBC'); if(front){const c=[[-W+4,5],[W-4,5],[W-4,H-4],[-W+4,H-4]].map(p=>P3(L3(...p)));s+=el(poly(c),P.sky);const m=[[-W+4,5],[W-4,5],[W-4,22],[12,34],[-8,20],[-26,38],[-W+4,24]].map(p=>P3(L3(...p)));s+=el(poly(m),P.jamun);const u=P3(L3(24,50));s+=circ(u[0],u[1],7,P.haldi)} else {const u=P3(L3(0,H/2));s+=circ(u[0],u[1],5,'#A89C84')} return s}
+D_['macbook-pro-threejs']={N:12,fps:8,hub:[P.paper,P.ink],draw(){let s=plate(P.rani,P.ink,12);s+=circ(0,0,170,P.ink);s+=inplace(12,184,t=>g('translate(0 6) scale(.8)',mac(t)));for(let i=0;i<12;i++){const t=mod(-i/12,1);s+=g(`rotate(${i*30})`,g(`translate(0 -112) rotate(${r1(t*90)})`,rrect(-13,-13,26,26,4,P.haldi))+circ(0,-66+8*Math.sin(t*TAU),6,P.sky))}return s}}
+
+// Robot arm: takes a ball from the left, hands it to the next arm on the right
+const arm=(t)=>{ const Lp=[-52,-40],Rp=[52,-40]; const u=S(t,.06,.5),back=S(t,.6,.98); const T=t<.55?[lerp(Lp[0],Rp[0],u),lerp(Lp[1],Rp[1],u)-Math.sin(u*Math.PI)*50]:[lerp(Rp[0],Lp[0],back),lerp(Rp[1],Lp[1],back)-Math.sin(back*Math.PI)*62]
+  const B=[0,-26],a=50,b=46; let dx=T[0]-B[0],dy=T[1]-8-B[1]; const d=Math.min(Math.hypot(dx,dy),a+b-1), th=Math.atan2(dy,dx), k=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1)); const s=dx<0?1:-1; const f=Math.sin(clamp(dx/30,-1,1)*Math.PI/2); const e1=[B[0]+a*Math.cos(th+k),B[1]+a*Math.sin(th+k)],e2=[B[0]+a*Math.cos(th-k),B[1]+a*Math.sin(th-k)]; const E=e1[1]<e2[1]?e1:e2; const W=[B[0]+d*Math.cos(th),B[1]+d*Math.sin(th)]
+  const hold=t<.55; let o=rrect(-30,-9,60,12,5,P.ink)+rrect(-17,-24,34,18,6,'#3A2E22')
+  o+=hold?circ(W[0],W[1]+15,11.5,P.haldi):''; if(!hold) o+=circ(Rp[0],Rp[1]+7,11.5,P.haldi)
+  o+=el(limb(B,11,E,8.5),P.sindoor)+el(limb(E,8.5,W,6.5),'#FF6A52')+circ(B[0],B[1],7,P.paper)+circ(E[0],E[1],5.5,P.paper)
+  const w=hold?9.5:14; o+=line(`M${pt([W[0]-w,W[1]+17])}L${pt([W[0]-w,W[1]+4])}L${pt([W[0]+w,W[1]+4])}L${pt([W[0]+w,W[1]+17])}`,P.ink,5.5)+circ(W[0],W[1],5.5,P.ink); return o }
+D_['Iron-Man-Robot-Hand']={N:12,fps:8,hub:[P.paper,P.ink],draw(){let s=plate(P.peacock,P.ink,12,P.haldi);s+=circ(0,0,190,'#004C55');s+=inplace(12,190,t=>g('scale(.94)',arm(t)));s+=circ(0,0,150,P.haldi);
+  const gear=(r,n,h)=>{const p=[];for(let k=0;k<n*4;k++){const a=(k+.5)*360/(n*4);p.push(polar(k%4<2?r+h:r,a))}return poly(p)};s+=el(gear(116,24,14),P.ink)+circ(0,0,92,P.haldi);s+=ring(12,62,(i)=>{const t=mod(-i/12,1);return circ(0,-10+20*t,8,P.sindoor)});return s}}
+
+// Blink scroll: the eye closes, the phone moves on
+const eye=t=>{ const c=t<.32?0:t<.46?sm(seg(t,.32,.46)):t<.54?1:1-sm(seg(t,.54,.7)); const w=56,h=30*(1-c); const up=[[-w,0],[-w*.45,-h*.95],[w*.15,-h*1.08],[w,0]], lo=[[w,0],[w*.3,h*.72+c*7],[-w*.4,h*.66+c*7],[-w,0]]; const id='e'+Math.round(t*1000); const shape=smooth([[-w,0],[-w*.5,-h*.92],[0,-h*1.1],[w*.5,-h*.92],[w,0],[w*.5,h*.62+c*8],[0,h*.8+c*10],[-w*.5,h*.62+c*8]],true,.15)
+  let o=''; if(c<.97){o+=`<clipPath id="${id}"><path d="${shape}"/></clipPath>`+el(shape,P.paper)+`<g clip-path="url(#${id})">${circ(4,-3,23,P.leaf)+circ(4,-3,11.5,P.ink)+circ(11,-10,5,P.paper)}</g>`} o+=line(`M${pt([-w,0])}C${pt([-w*.5,-h*1.25+c*13])} ${pt([w*.5,-h*1.25+c*13])} ${pt([w,0])}`,P.ink,7); for(const k of [-.62,-.2,.24,.66]) {const x=k*w, y0=lerp(-h*.98*(1-k*k*.8),c*9*(1-k*k),c); o+=line(`M${pt([x,y0])}L${pt([x*1.18,y0+lerp(-15,14,c)])}`,P.ink,5.5)} return o}
+const phone=(t,i)=>{const u=S(t,.5,.85); const id='p'+Math.round(t*1000); const cols=[P.rani,P.sky,P.haldi,P.sindoor]; let o=rrect(-27,-74,54,94,10,P.ink)+`<clipPath id="${id}"><rect x="-22" y="-69" width="44" height="84" rx="6"/></clipPath><g clip-path="url(#${id})">`; for(let k=0;k<2;k++){const y=-69+(k-u)*88; o+=rrect(-22,y,44,84,5,k?P.sky:P.rani)+(k?el(poly([[-9,y+28],[-9,y+54],[14,y+41]]),P.paper):circ(0,y+41,13,P.haldi))} return o+'</g>'}
+D_['blink-scroll-extension']={N:12,fps:9,hub:[P.paper,P.ink],draw(){let s=plate(P.haldi,P.ink,12);s+=inplace(12,238,t=>g('scale(.94)',eye(t)));s+=circ(0,0,186,P.ink);s+=inplace(12,118,t=>g('scale(.72)',phone(t)));s+=circ(0,0,76,P.haldi);s+=ring(12,50,(i)=>circ(0,0,4+5*(1-Math.abs(mod(-i/12,1)*2-1)),P.sindoor));return s}}
+
+// Enhance speech: outside the noisy recording, inside the same words, clean
+D_['enhance-speech']={N:12,fps:10,hub:[P.paper,P.ink],draw(){const N=12;let s=plate(P.jamun,P.ink,N,P.haldi);
+  const word=(a)=>.25+.75*Math.pow(Math.abs(Math.sin(a*2*D+.5)),.7);
+  for(let k=0;k<144;k++){const a=k*2.5,e=word(a);const n=e*26+6+rnd(k,1)*24,m=e*26+6+rnd(k,2)*24;s+=line(`M${pt(polar(228-m,a))}L${pt(polar(228+n,a))}`,rnd(k,7)>.72?P.sindoor:P.haldi,5.2)}
+  s+=circ(0,0,168,P.ink);
+  for(let k=0;k<144;k++){const a=k*2.5,q=(a%30)/30,i=Math.floor(a/30);const t=mod(-i/N,1);const e=(.35+.65*word(t*180))*(.35+.65*Math.sin(q*Math.PI));s+=line(`M${pt(polar(120-e*34,a))}L${pt(polar(120+e*34,a))}`,P.paper,3.4)}
+  s+=circ(0,0,72,P.haldi)+ring(N,44,(i)=>{const t=mod(-i/N,1);return circ(0,0,3+8*word(t*180),P.ink)});return s}}
+
+// Telegram MCP: the letter waits at the gate until you say yes
+const plane=(k,c1=P.paper,c2='#D9CDB0')=>el(poly([[-30*k,-19*k],[32*k,0],[-30*k,19*k],[-18*k,0]]),c1)+el(poly([[-30*k,-19*k],[32*k,0],[-18*k,0]]),c2)
+const gate=t=>{const open=S(t,.3,.44)*(1-S(t,.86,1)),fly=seg(t,.44,.86);const px=lerp(-28,58,fly*fly),py=-26-Math.sin(fly*Math.PI*.55)*62,a=lerp(0,-34,fly);const yes=t>.22&&t<.7;
+  let o=rrect(4,-62,12,66,5,P.ink)+`<g transform="translate(10 -54) rotate(${r1(-open*80)})">${rrect(-48,-6,48,12,6,P.paper)}${rrect(-38,-6,12,12,0,P.sindoor)+rrect(-16,-6,10,12,0,P.sindoor)}</g>`+circ(10,-54,8,P.ink)
+  o+=g('translate(10 -92)',circ(0,0,yes?22:17,yes?P.leaf:P.ink)+line('M-9 .5l6.5 7l12 -13',yes?P.paper:'#7A6A58',6.5));if(t<.86)o+=g(`translate(${r1(px)} ${r1(py)}) rotate(${r1(a)})`,plane(.95,P.paper,'#FFD35A'));return o}
+D_['telegram-mcp']={N:12,fps:8,hub:[P.paper,P.ink],draw(){let s=plate(P.sky,P.ink,12);s+=circ(0,0,170,P.ink);s+=inplace(12,168,t=>gate(t));s+=travel(13,12,116,(t)=>g(`translate(0 ${r1(-9*Math.sin(t*TAU))}) scale(.72)`,plane(1,P.haldi,'#C98A00')));s+=circ(0,0,80,P.sindoor);s+=ring(12,50,(i)=>circ(0,0,mod(-i/12,1)>.22&&mod(-i/12,1)<.7?8:5,P.paper));return s}}
+
+// VideoGenPro: the same ball, the same keyframes, every single time
+D_['videogenpro']={N:12,fps:12,hub:[P.paper,P.ink],draw(){const N=12;let s=plate(P.leaf,P.ink,N);const Rg=178;s+=circ(0,0,Rg,P.ink);
+  s+=ring(N,Rg,()=>g('translate(0 24)',el(poly([[0,-13],[13,0],[0,13],[-13,0]]),P.haldi)));
+  s+=ring(N,Rg,(i)=>{const t=mod(-i/N,1),h=4*t*(1-t),v=Math.abs(1-2*t),land=t<.04||t>.96;const sx=land?1.34:1-.14*v,sy=land?.66:1+.2*v;const a=(t-.5)*30,y=-21*sy-h*62,tilt=land?0:(t-.5)*70;return g(`rotate(${r1(a)} 0 ${Rg})`,el(ellipse(0,-1,20*(1-h*.55),4),'#06522B')+g(`translate(0 ${r1(y)}) rotate(${r1(tilt)}) scale(${r1(sx*100)/100} ${r1(sy*100)/100})`,circ(0,0,21,P.sindoor)+circ(-7,-8,5,'#FF9A86')))});
+  s+=ring(48,118,(i)=>{const q=(i%4);return rrect(-5,-14,10,28,3,q<2?P.leaf:'#0A5E35')});s+=circ(0,0,92,P.haldi);s+=ring(N,58,(i)=>{const t=mod(-i/N,1);const k=8+t*7;return el(poly([[0,-k],[k,0],[0,k],[-k,0]]),t>.9?P.sindoor:P.ink)});return s}}
+
+// Google Photos downloader: pictures fall into the album
+const photo=(x,y,a,c)=>g(`translate(${r1(x)} ${r1(y)}) rotate(${r1(a)})`,rrect(-21,-18,42,36,4,P.paper)+rrect(-17,-14,34,26,2,c)+circ(8,-6,4.5,P.haldi)+el(poly([[-17,12],[-6,-3],[3,7],[8,2],[17,12]]),P.ink));
+const album=t=>{let o='';const c=[P.sky,P.rani,P.leaf];for(let k=0;k<2;k++){const u=mod(t+k*.5,1);const y=lerp(-118,-14,u*u*.85+u*.15);o+=photo((k?8:-8)*(1-u),y,(k?-1:1)*lerp(22,0,u),c[k])} return rrect(-37,-34,74,36,6,'#8A1409')+o+el(`M-40 -22h80l-6 26h-68z`,P.sindoor)+rrect(-14,-14,28,6,3,P.paper)}
+D_['google-photos-downloader']={N:12,fps:9,hub:[P.paper,P.ink],draw(){let s=plate('#FFD35A',P.ink,12);s+=circ(0,0,166,P.ink);s+=inplace(12,160,t=>g('scale(.9)',album(t)));s+=ring(12,112,(i)=>{const t=mod(-i/12,1);return line('M0 -14V10M-9 2L0 11L9 2',t<.5?P.haldi:P.paper,6)});s+=circ(0,0,74,P.sindoor);s+=ring(12,46,()=>circ(0,0,5,P.haldi));return s}}
+
+// GitHub Agent: you ask, the answer types itself out of the code
+const bubble=t=>{const w=[62,46,56],c=[P.jamun,P.sindoor,P.leaf];let o=el('M-46 -96h92a10 10 0 0 1 10 10v52a10 10 0 0 1 -10 10h-58l-16 18v-18h-18a10 10 0 0 1 -10 -10v-52a10 10 0 0 1 10 -10z',P.paper);for(let k=0;k<3;k++){const u=seg(t,.06+k*.24,.28+k*.24)*(t>.93?0:1);if(u>0)o+=rrect(-36,-82+k*17,Math.max(8,w[k]*u),8,4,c[k])}return o}
+D_['github-agent']={N:12,fps:8,hub:[P.paper,P.ink],draw(){let s=plate(P.ink,P.leaf,12);s+=inplace(12,172,t=>g('scale(.86)',bubble(t)));s+=circ(0,0,148,P.leaf);s+=line(ellipse(0,0,108,108),P.ink,7);s+=ring(12,108,(i)=>{const t=mod(-i/12,1);return circ(0,0,t<.2?14:9,t<.2?P.haldi:P.ink)});s+=ring(12,108,(i)=>line('M0 0C8 14 11 20 11 32',P.ink,5)+circ(11,36,7,mod(-i/12,1)<.2?P.haldi:P.ink));return s}}
+
+// Sketch video player: a pencil draws the picture, line by line
+const FL=(()=>{const pts=[];for(let k=0;k<=12;k++)pts.push([lerp(0,-2,k/12)+Math.sin(k/12*3)*4,-2-k*3.4]);const c=[0,-66];for(let k=0;k<=70;k++){const a=k/70*TAU+Math.PI/2,r=24+11*Math.cos(k/70*TAU*6+Math.PI);pts.push([c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r])}for(let k=0;k<=18;k++){const a=k/18*TAU+Math.PI/2;pts.push([c[0]+Math.cos(a)*9,c[1]+Math.sin(a)*9])}return pts})()
+const pencil=(x,y,a)=>g(`translate(${r1(x)} ${r1(y)}) rotate(${a})`,el(poly([[0,0],[-6,-14],[6,-14]]),'#F1D9A8')+el(poly([[0,0],[-2.4,-5.6],[2.4,-5.6]]),P.ink)+rrect(-6,-46,12,32,0,P.sindoor)+rrect(-6,-52,12,8,3,P.rani))
+const flower=t=>{const u=clamp(t/.8),n=Math.max(2,Math.round(u*(FL.length-1))+1),p=FL.slice(0,n);let o='';if(t>.86)o+=el(poly(FL.slice(13,84)),P.haldi)+el(poly(FL.slice(84)),P.sindoor);o+=line(poly2(p),P.ink,5);const q=p[p.length-1];if(t<.86)o+=pencil(q[0],q[1],q[1]<-60?62:30);return o}
+D_['sketch-video-player']={N:12,fps:9,hub:[P.paper,P.ink],draw(){let s=plate(P.paper,P.ink,12);s+=circ(0,0,182,P.sindoor);s+=inplace(12,182,t=>g('translate(0 0) scale(1.0)',flower(t)));s+=ring(12,140,(i)=>{const t=mod(-i/12,1);const h=10+40*Math.abs(Math.sin(t*Math.PI*2));return rrect(-7,-h/2,14,h,7,P.paper)});s+=circ(0,0,96,P.ink);s+=ring(12,62,(i)=>circ(0,0,3+11*mod(-i/12,1),P.haldi));return s}}
+
+// PosterCraft: scissors walk around the picture and the background is gone
+const sciss=(x,y,a,o)=>g(`translate(${r1(x)} ${r1(y)}) rotate(${r1(a)})`,[1,-1].map(k=>g(`rotate(${r1(k*o)})`,el(poly([[0,-3.5*k],[34,0],[0,3.5*k],[-8,3*k]]),P.paper,`stroke="${P.ink}" stroke-width="2.5" stroke-linejoin="round"`)+`<circle cx="-19" cy="${7*k}" r="8.5" fill="none" stroke="${P.sindoor}" stroke-width="6"/>`)).join('')+circ(0,0,2.6,P.ink))
+const pot=el('M-17 0h34l5 -30h-44z',P.sindoor)+el('M-25 -38h50v10h-50z','#FF6A52')+line('M0 -38C0 -54 -4 -58 -4 -70',P.leaf,5)+el('M-3 -58C-22 -56 -30 -70 -30 -80C-14 -80 -4 -74 -3 -58Z',P.leaf)+el('M-2 -50C16 -50 26 -62 27 -74C10 -74 -1 -66 -2 -50Z','#17B565')
+const cut=t=>{const A=[[-38,4],[-38,-96],[38,-96],[38,4]];const per=[0,.28,.5,.78];const u=clamp(t/.8);const seqs=[[-38,4,-38,-96],[-38,-96,38,-96],[38,-96,38,4]];const Lq=[100,76,100];let d=u*276,k=0;while(k<2&&d>Lq[k]){d-=Lq[k];k++}const q=seqs[k],f=clamp(d/Lq[k]);const x=lerp(q[0],q[2],f),y=lerp(q[1],q[3],f),a=[-90,0,90][k];const gone=S(t,.8,.96);let o='';if(gone<1)o+=g(`translate(${r1(gone*30)} ${r1(gone*36)}) rotate(${r1(gone*22)})`,rrect(-38,-96,76,100,3,P.sky)+circ(18,-76,9,P.haldi)+el(poly([[-38,4],[-38,-22],[-10,-46],[14,-20],[38,-38],[38,4]]),'#1782B4'),`opacity="${r1((1-gone)*10)/10}"`);o+=pot;if(t<.84)o+=sciss(x,y,a,t*48%1<.5&&Math.round(t*12)%2?20:6);return o}
+D_['postercraft-bd']={N:12,fps:8,hub:[P.paper,P.ink],draw(){let s=plate('#17B565',P.ink,12);s+=circ(0,0,164,P.ink);s+=inplace(12,172,t=>g('scale(.9)',cut(t)));s+=ring(24,132,(i)=>rrect(-9,-9,18,18,0,i%2?P.paper:'#CBBE9F'));s+=ring(24,114,(i)=>rrect(-9,-9,18,18,0,i%2?'#CBBE9F':P.paper));s+=circ(0,0,102,P.haldi);s+=ring(12,62,(i)=>g(`rotate(${Math.round(mod(-i/12,1)*12)%2?28:8})`,line('M-9 -14L9 14',P.ink,6))+g(`rotate(${Math.round(mod(-i/12,1)*12)%2?-28:-8})`,line('M9 -14L-9 14',P.ink,6)));return s}}
+
+// Developer portfolio: the page builds itself, block by block
+const page=t=>{let o=rrect(-44,-100,88,100,8,P.paper)+el('M-44 -86v-6a8 8 0 0 1 8 -8h72a8 8 0 0 1 8 8v6z',P.ink)+circ(-34,-93,3,P.sindoor)+circ(-25,-93,3,P.haldi)+circ(-16,-93,3,P.leaf);const B=[[-36,-80,34,30,P.rani],[4,-80,32,8,P.ink],[4,-67,24,8,'#A89C84'],[-36,-44,20,18,P.haldi],[-10,-44,20,18,P.sky],[16,-44,20,18,P.leaf],[-36,-20,72,10,P.sindoor]];B.forEach((b,k)=>{const u=S(t,.02+k*.1,.16+k*.1)*(1-S(t,.92,1));if(u>0){const y=b[1]-(1-u)*46;o+=rrect(b[0],y,b[2],b[3],3,b[4],u<1?`opacity="${r1(u*10)/10}"`:'')}});return o}
+D_['Developer-Portfolio']={N:16,fps:9,hub:[P.paper,P.ink],draw(){let s=plate(P.sky,P.ink,16);s+=inplace(16,176,t=>g('scale(.8)',page(t)));s+=circ(0,0,160,P.ink);s+=ring(16,120,(i)=>{const t=mod(-i/16,1);return rrect(-13,-13-14*Math.pow(1-t,3),26,26,5,P.haldi)});s+=circ(0,0,84,P.rani);s+=ring(16,52,()=>circ(0,0,5,P.paper));return s}}
+
+// Holo clone: rings of light turning in space
+const gyro=t=>{let o='';const c=[P.sky,P.rani,P.haldi];[0,1,2].forEach(k=>{const a=t*Math.PI*(k===1?-1:1)+k*Math.PI/3,r=46-k*11;const p=[];for(let j=0;j<=30;j++){const q=j/30*TAU;let x=Math.cos(q)*r,y=Math.sin(q)*r,z=0;const X=x*Math.cos(a)+z*Math.sin(a),Z=-x*Math.sin(a)+z*Math.cos(a);const tl=k===2?Math.PI/2:0;const xx=X*Math.cos(tl)-y*Math.sin(tl),yy=X*Math.sin(tl)+y*Math.cos(tl);p.push([xx,yy])}o+=line(poly(p),c[k],6)});return o+circ(0,0,7,P.paper)}
+D_['holo-clone']={N:16,fps:11,hub:[P.paper,P.ink],draw(){let s=plate('#170A2E',P.sky,16);s+=inplace(16,226,t=>g('scale(.92)',gyro(t)));s+=circ(0,0,166,'none',`stroke="${P.rani}" stroke-width="5"`);s+=ring(48,150,(i)=>{const t=mod(-i/16,1);return rrect(-2.6,-8-14*sm(1-Math.abs(t*2-1)),5.2,10+14*sm(1-Math.abs(t*2-1)),2.6,P.sky)});s+=circ(0,0,112,P.jamun);for(let i=0;i<16;i++)for(let k=0;k<3;k++){const u=(k+mod(-i/16,1))/3;s+=circ(...polar(26+u*72,i*22.5),1.5+u*u*7,k%2?P.haldi:P.sky)}return s}}
+
+export const DISCS=D_
+export function projectDisc(id,{cx=R,cy=R,scale=1,cls='d'}={}){const d=D_[id];return g(`translate(${cx} ${cy})${scale!==1?` scale(${scale})`:''}`,`<g class="${cls}">${d.draw()}</g>`+hub(...d.hub))}
