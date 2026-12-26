@@ -1,3 +1,4 @@
+<p>
 <a href="https://github.com/AnubhavChaturvedi-GitHub/jarvis-ai-assistant#your-first-jarvis-in-two-minutes"><picture>
   <source media="(min-width: 640px) and (prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
   <source media="(min-width: 640px) and (prefers-color-scheme: light)" srcset="assets/hero-light.svg">
@@ -5,6 +6,7 @@
   <source media="(prefers-color-scheme: light)" srcset="assets/hero-light-phone.svg">
   <img alt="Build your own Jarvis. I’ll show you. Anubhav Chaturvedi. I teach in Bengaluru and on YouTube." src="assets/hero-light.svg" width="100%">
 </picture></a>
+</p>
 
 **Start here: [your first Jarvis, in two minutes](https://github.com/AnubhavChaturvedi-GitHub/jarvis-ai-assistant#your-first-jarvis-in-two-minutes).** One file, nothing to install. You say "Hey Jarvis, what time is it?" and it answers.
 
