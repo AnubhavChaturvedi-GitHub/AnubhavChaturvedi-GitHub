@@ -11,7 +11,8 @@ This writes every picture of the profile into `../assets` again.
 |:--|:--|
 | `lib.mjs` | Small drawing kit: limbs, smooth lines, text as outlines, and `turnCSS`, the one line that turns a disc in steps |
 | `walker.mjs` | The person who walks, from `walk.json` |
-| `disc.mjs` | The big disc of the profile |
+| `top3.mjs` | The top of the profile: Jarvis in the middle, one small disc for each copy |
+| `disc.mjs` | The first disc of the profile, with walkers, cubes, a voice and pointers |
 | `discs.mjs` | One disc for every project. Each drawing is a function of `t`, from 0 to 1 |
 | `family.mjs` | Tile, banner and the "how it works" strip |
 

@@ -1,7 +1,7 @@
 // One disc per project. Every drawing is a function of t (0..1): what the project does, once around.
 import fs from 'node:fs'; import * as L from './lib.mjs'; import { ellipse } from './disc.mjs'
 const {P,TAU,g,el,line,circ,rrect,ring,polar,smooth,poly,limb,seg,lerp,clamp,pt,r1,text}=L
-const VO=JSON.parse(fs.readFileSync(new URL('./voice16.json',import.meta.url))).v
+export const VO=JSON.parse(fs.readFileSync(new URL('./voice16.json',import.meta.url))).v
 const sm=t=>t*t*(3-2*t), S=(t,a,b)=>sm(seg(t,a,b)), mod=(a,b)=>((a%b)+b)%b, D=Math.PI/180
 const rnd=(i,s=1)=>{const x=Math.sin(i*127.1+s*311.7)*43758.5453;return x-Math.floor(x)}
 const band=(a,b,f)=>`<path fill-rule="evenodd" d="${ellipse(0,0,b,b)}${ellipse(0,0,a,a)}" fill="${f}"/>`
@@ -23,7 +23,7 @@ D_['jarvis-ai-assistant']={N:16,fps:10,hub:[P.paper,P.ink],draw(){ const N=16; l
   s+=circ(0,0,74,P.sky); s+=ring(N,46,(i)=>circ(0,0,3+VO[mod(-i,N)]*7,P.ink)); return s }}
 
 // PC-Automation: a hand presses a key, the lamp goes on
-const keyHand=t=>{ const d=t<.3?sm(t/.3):t<.55?1:1-sm(seg(t,.55,.9)); const on=d>.95||(t>.3&&t<.78); const y=-64+d*24, k=Math.max(0,d-.62)/.38*13
+export const keyHand=t=>{ const d=t<.3?sm(t/.3):t<.55?1:1-sm(seg(t,.55,.9)); const on=d>.95||(t>.3&&t<.78); const y=-64+d*24, k=Math.max(0,d-.62)/.38*13
   let o=rrect(-40,-16,80,20,7,P.ink)+rrect(-33,-34+k,66,24,8,'#CBBE9F')+rrect(-33,-39+k,66,23,8,P.paper)
   if(on) for(const a of [-62,-38,38,62]) o+=line(`M${pt([Math.sin(a*D)*44,-30-Math.cos(a*D)*20])}L${pt([Math.sin(a*D)*62,-30-Math.cos(a*D)*38])}`,P.haldi,6)
   o+=g(`translate(0 ${r1(y)})`, rrect(-22,-88,44,22,7,P.ink)+rrect(-26,-70,52,38,15,P.paper)+el(limb([-13,-42],10.5,[-13,18],9),P.paper)+el(limb([4,-40],9.5,[5,-24],9),P.paper)+el(limb([19,-42],9,[19,-28],8.5),P.paper)+el(limb([-24,-52],9.5,[-36,-34],8.5),P.paper)+line('M-4.5 -38v10M12 -38v8',P.sindoor,3)); return o }
@@ -48,8 +48,8 @@ D_['Iron-Man-Robot-Hand']={N:12,fps:8,hub:[P.paper,P.ink],draw(){let s=plate(P.p
   const gear=(r,n,h)=>{const p=[];for(let k=0;k<n*4;k++){const a=(k+.5)*360/(n*4);p.push(polar(k%4<2?r+h:r,a))}return poly(p)};s+=el(gear(116,24,14),P.ink)+circ(0,0,92,P.haldi);s+=ring(12,62,(i)=>{const t=mod(-i/12,1);return circ(0,-10+20*t,8,P.sindoor)});return s}}
 
 // Blink scroll: the eye closes, the phone moves on
-const eye=t=>{ const c=t<.32?0:t<.46?sm(seg(t,.32,.46)):t<.54?1:1-sm(seg(t,.54,.7)); const w=56,h=30*(1-c); const up=[[-w,0],[-w*.45,-h*.95],[w*.15,-h*1.08],[w,0]], lo=[[w,0],[w*.3,h*.72+c*7],[-w*.4,h*.66+c*7],[-w,0]]; const id='e'+Math.round(t*1000); const shape=smooth([[-w,0],[-w*.5,-h*.92],[0,-h*1.1],[w*.5,-h*.92],[w,0],[w*.5,h*.62+c*8],[0,h*.8+c*10],[-w*.5,h*.62+c*8]],true,.15)
-  let o=''; if(c<.97){o+=`<clipPath id="${id}"><path d="${shape}"/></clipPath>`+el(shape,P.paper)+`<g clip-path="url(#${id})">${circ(4,-3,23,P.leaf)+circ(4,-3,11.5,P.ink)+circ(11,-10,5,P.paper)}</g>`} o+=line(`M${pt([-w,0])}C${pt([-w*.5,-h*1.25+c*13])} ${pt([w*.5,-h*1.25+c*13])} ${pt([w,0])}`,P.ink,7); for(const k of [-.62,-.2,.24,.66]) {const x=k*w, y0=lerp(-h*.98*(1-k*k*.8),c*9*(1-k*k),c); o+=line(`M${pt([x,y0])}L${pt([x*1.18,y0+lerp(-15,14,c)])}`,P.ink,5.5)} return o}
+export const eye=(t,lim=.97)=>{ const c=t<.32?0:t<.46?sm(seg(t,.32,.46)):t<.54?1:1-sm(seg(t,.54,.7)); const w=56,h=30*(1-c); const up=[[-w,0],[-w*.45,-h*.95],[w*.15,-h*1.08],[w,0]], lo=[[w,0],[w*.3,h*.72+c*7],[-w*.4,h*.66+c*7],[-w,0]]; const id='e'+Math.round(t*1000); const shape=smooth([[-w,0],[-w*.5,-h*.92],[0,-h*1.1],[w*.5,-h*.92],[w,0],[w*.5,h*.62+c*8],[0,h*.8+c*10],[-w*.5,h*.62+c*8]],true,.15)
+  let o=''; if(c<lim){o+=`<clipPath id="${id}"><path d="${shape}"/></clipPath>`+el(shape,P.paper)+`<g clip-path="url(#${id})">${circ(4,-3,23,P.leaf)+circ(4,-3,11.5,P.ink)+circ(11,-10,5,P.paper)}</g>`} o+=line(`M${pt([-w,0])}C${pt([-w*.5,-h*1.25+c*13])} ${pt([w*.5,-h*1.25+c*13])} ${pt([w,0])}`,P.ink,7); for(const k of [-.62,-.2,.24,.66]) {const x=k*w, y0=lerp(-h*.98*(1-k*k*.8),c*9*(1-k*k),c); o+=line(`M${pt([x,y0])}L${pt([x*1.18,y0+lerp(-15,14,c)])}`,P.ink,5.5)} return o}
 const phone=(t,i)=>{const u=S(t,.5,.85); const id='p'+Math.round(t*1000); const cols=[P.rani,P.sky,P.haldi,P.sindoor]; let o=rrect(-27,-74,54,94,10,P.ink)+`<clipPath id="${id}"><rect x="-22" y="-69" width="44" height="84" rx="6"/></clipPath><g clip-path="url(#${id})">`; for(let k=0;k<2;k++){const y=-69+(k-u)*88; o+=rrect(-22,y,44,84,5,k?P.sky:P.rani)+(k?el(poly([[-9,y+28],[-9,y+54],[14,y+41]]),P.paper):circ(0,y+41,13,P.haldi))} return o+'</g>'}
 D_['blink-scroll-extension']={N:12,fps:9,hub:[P.paper,P.ink],draw(){let s=plate(P.haldi,P.ink,12);s+=inplace(12,238,t=>g('scale(.94)',eye(t)));s+=circ(0,0,186,P.ink);s+=inplace(12,118,t=>g('scale(.72)',phone(t)));s+=circ(0,0,76,P.haldi);s+=ring(12,50,(i)=>circ(0,0,4+5*(1-Math.abs(mod(-i/12,1)*2-1)),P.sindoor));return s}}
 
