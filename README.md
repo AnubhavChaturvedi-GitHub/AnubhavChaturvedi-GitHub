@@ -18,7 +18,7 @@ The big disc is my Jarvis. The 86 small ones are the copies that other people ma
 |:--|:--|
 | hears its name and answers | [One file for Chrome](https://github.com/AnubhavChaturvedi-GitHub/jarvis-ai-assistant#your-first-jarvis-in-two-minutes) |
 | thinks, has a face and a voice, and uses the browser | [The whole project in one video](https://www.youtube.com/watch?v=vcLatoXB_Ug), 70 minutes, in Hindi |
-| opens programs, presses keys and keeps alarms on Windows | [The big one from 2024](https://github.com/AnubhavChaturvedi-GitHub/jarvis-ai-assistant#the-big-one-from-2024). It needs small repairs first, the list is there |
+| opens programs, presses keys and keeps alarms on Windows | [The big one from 2024](https://github.com/AnubhavChaturvedi-GitHub/jarvis-ai-assistant#the-big-one-from-2024-repaired). Repaired in January 2027, with your own free key |
 | works a Mac | [PC Automation](https://github.com/AnubhavChaturvedi-GitHub/PC-Automation), for AI agents such as Claude Code |
 | reads your Telegram | [Telegram MCP](https://github.com/AnubhavChaturvedi-GitHub/telegram-mcp), also for AI agents, with a gate before every change |
 
