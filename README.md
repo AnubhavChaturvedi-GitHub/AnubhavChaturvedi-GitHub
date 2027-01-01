@@ -4,7 +4,7 @@
   <source media="(min-width: 640px) and (prefers-color-scheme: light)" srcset="assets/hero-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark-phone.svg">
   <source media="(prefers-color-scheme: light)" srcset="assets/hero-light-phone.svg">
-  <img alt="Build your own Jarvis. I’ll show you. Anubhav Chaturvedi. I teach in Bengaluru and on YouTube." src="assets/hero-light.svg" width="100%">
+  <img alt="Build your own Jarvis. I’ll show you. Anubhav Chaturvedi. I teach on YouTube." src="assets/hero-light.svg" width="100%">
 </picture></a>
 </p>
 
